@@ -1,15 +1,9 @@
 # BoringCache
 
-BoringCache provides shared build cache, retained artifacts, and a private OCI
-registry for CI, Docker builds, coding agents, and local development. Use your
-existing runners and build tools to reuse compatible build results across
-machines and keep the outputs you need to distribute.
-
-| Product | What it does |
-|---|---|
-| [Cache](https://boringcache.com/build-cache) | Reuses dependency downloads, compiler results, task outputs, and Docker layers. Cache data is reclaimable under the workspace's cache policy. |
-| [Artifacts](https://boringcache.com/artifacts) | Keeps immutable build outputs for an explicit retention period. |
-| [Registry](https://boringcache.com/registry) | Publishes private OCI images and other OCI content until deleted. |
+BoringCache is a shared build cache for CI runners, Docker and BuildKit builds,
+coding-agent sandboxes, and local development. Keep your existing machines and
+build tools while reusing dependency downloads, compiler results, task outputs,
+container layers, and content-chunked directory archives across builds.
 
 ## Install and connect a repository
 
@@ -19,28 +13,36 @@ cd your-project
 boringcache onboard
 ```
 
-Onboarding connects a workspace and writes `.boringcache.toml`. Commit that plan
-so local builds and CI use the same configuration. Keep pull requests and other
-low-trust jobs restore-only; let trusted jobs publish cache updates.
+`boringcache onboard` connects a workspace and writes `.boringcache.toml` so
+local shells, coding agents, Docker builds, and CI share one cache plan. In
+GitHub Actions, `boringcache/one` runs native tool adapters, Docker and
+BuildKit caching, and archive profiles from that same plan. Coding agents can
+install BoringCache skills directly from the CLI with
+`boringcache skills install`.
 
+Pull requests and coding-agent sandboxes stay restore-only by default while
+trusted jobs publish updates.
+
+[Get started](https://boringcache.com/docs) ·
 [Installation guide](https://boringcache.com/docs/installation) ·
-[Supported tools and setup](https://boringcache.com/docs/adapters) ·
-[GitHub Actions guide](https://boringcache.com/docs/github-actions)
+[Supported tools](https://boringcache.com/docs/adapters) ·
+[GitHub Actions](https://boringcache.com/docs/github-actions)
 
 ## Build results
 
-The [benchmarks](https://boringcache.com/benchmarks) include measured workloads,
+The [benchmarks](https://boringcache.com/benchmarks) publish measured workloads,
 comparison conditions, and links to the public runs. The
-[demo](https://boringcache.com/demo) shows recorded builds and workspace reports.
+[demo](https://boringcache.com/demo) shows recorded builds and workspace
+reports.
 
 ## Repositories
 
 - [`cli`](https://github.com/boringcache/cli) — CLI downloads and installation
-- [`one`](https://github.com/boringcache/one) — GitHub Action for cache and artifact transfers
+- [`one`](https://github.com/boringcache/one) — GitHub Action for shared build caching
 - [`buildkit`](https://github.com/boringcache/buildkit) — signed managed BuildKit image
 - [`benchmarks`](https://github.com/boringcache/benchmarks) — public benchmark index and checks
 - [`ruby`](https://github.com/boringcache/ruby) — prebuilt Ruby distributions
-- [`builder`](https://github.com/boringcache/builder) — application builds with Dagger, Rails, and Mise
+- [`builder`](https://github.com/boringcache/builder) — application builds with Dagger, Ruby, and Mise
 
 [Documentation](https://boringcache.com/docs) ·
 [Pricing](https://boringcache.com/pricing) ·

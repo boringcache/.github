@@ -1,22 +1,41 @@
 # BoringCache Vision
 
-BoringCache helps builds reuse work already completed on another machine.
+BoringCache exists so software teams get more out of the machines they already
+have.
 
-Builds repeatedly install dependencies and recreate compiler outputs, tool
-caches, and build artifacts across CI, Docker builds, and local development.
-Compatible builds can reuse those results.
+Most build time is repeated work: downloading the same packages, compiling the
+same crates and objects, running the same tasks, and rebuilding the same
+container layers whenever a fresh runner, container, or worktree starts without
+the state another machine already produced. BoringCache shares compatible build
+results across CI providers, Docker and BuildKit builders, coding-agent
+sandboxes, and local developer machines while builds stay on your own runners
+and hardware.
 
-BoringCache provides reusable Cache, retained Artifacts, and a private OCI
-Registry in one workspace. Builds continue to run on the customer's existing
-CI runners and developer machines. Run uses the same cache to run a command on
-a machine in the customer's own cloud or provider account, or on a server they
-already have. The provider bills that machine.
+BoringCache does not replace your build tools or lock you into a hosted runner
+fleet. Keeping cache data in commodity object storage makes it affordable,
+durable, and portable; software engineering closes the speed gap:
 
-The product's goals are:
-
-- reduce repeated downloads and compilation across compatible builds;
-- share build data across CI and local development;
-- run a build or test command with the same cache on any machine;
-- give Cache, Artifacts, and Registry separate lifecycle rules;
-- allow restore-only access for low-trust jobs and save access for trusted jobs;
-- make cache decisions and transfer results inspectable.
+- **Runner-local native tool serving**: the CLI runs a localhost proxy for
+  remote-cache protocols that Cargo, sccache, ccache, Go, Gradle, Maven, Bazel,
+  Turborepo, Nx, moon, Pants, Buck2, sbt, Xcode, Nix, BuildKit, and
+  `actions/cache` already speak.
+- **Direct object-storage transfers**: cached bytes move directly between the
+  build machine and BoringCache-managed or customer-owned (BYOC) object
+  storage, without routing payloads through the control plane.
+- **Content-addressed and chunked reuse**: identical blobs are stored once per
+  workspace, and content-defined chunking uploads and restores only modified
+  chunks for large directories.
+- **Warm-set preloading and fast transfers**: known working sets preload ahead
+  of tool reads so builds do not stall waiting on sequential object-store
+  lookups.
+- **Simple, shared repository setup**: `boringcache onboard` writes one
+  `.boringcache.toml` plan used identically on laptops, in CI through
+  `boringcache/one`, inside Docker builds, and by coding agents using embedded
+  CLI skills (`boringcache skills install`).
+- **Evidence-driven caching**: sessions record cache hits, misses, bytes
+  transferred, and save results so teams can verify what actually saved build
+  time and skip caches that do not pay off.
+- **Separated read and write trust**: pull requests and coding-agent sandboxes
+  stay restore-only by default while trusted jobs publish updates using
+  short-lived OIDC workload identity or scoped tokens, backed by server custody
+  verification and optional customer publisher signatures.

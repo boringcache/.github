@@ -1,45 +1,48 @@
 # BoringCache Philosophy
 
-## Share build data across existing workflows
+## Software craft over expensive hardware
 
-BoringCache keeps reusable build state, retained build outputs, and deployable
-images available where builds already happen.
+Object storage is durable, portable, and affordable, while compilers, task
+runners, and container builders expect low-latency cache lookups. BoringCache
+bridges that gap in software—with a runner-local CLI proxy, direct
+object-storage transfers, content-addressed blobs, content-defined chunk
+deduplication, and warm-set preloading—instead of tying your cache to an
+expensive runner fleet.
 
-It supports two paths:
+## Share build cache anywhere tools run
 
-- explicit directory caching when archive mode is enough;
-- native remote-cache and proxy flows when the tool supports them.
+A build cache should follow the repository across CI providers, self-hosted
+runners, Docker and BuildKit builds, coding-agent sandboxes, and developer
+laptops. One `.boringcache.toml` plan combines native remote-cache adapters,
+Docker and BuildKit layer or mount caches, and directory archives without
+reconfiguring each environment by hand.
 
-Cache, Artifacts, and Registry have distinct lifecycle rules within a workspace.
-Customers choose which data can be reclaimed, which outputs need retention,
-and which images remain available until deletion.
+## Use the compute you already pay for
 
-## Use compute the customer already pays for
+Keep your existing runners, Dockerfiles, and developer machines. BoringCache
+does not sell compute or lock builds to a proprietary fleet; it moves cached
+build state to and from the machines that already run your builds.
 
-Customers keep their runners, Dockerfiles, and developer machines. BoringCache
-stores and transfers build data used by those builds.
+## Earn its place on every run
 
-Run uses that data to run one command on a machine the customer chooses: a
-server they already have, or a machine Run starts in their own cloud or
-provider account and asks the provider to delete when the command ends. BoringCache does not sell compute;
-the provider bills the machine.
+Caching has a real cost: archiving, compression, transfer, extraction, and
+startup warmup. Native adapters let each build tool own its own action digests,
+cache keys, and correctness checks, while directory archives verify content
+digests. Workspace reports and CLI diagnostics record hits, misses, bytes
+transferred, and save outcomes so engineers and coding agents can verify what
+saved time and stop caching what does not.
 
-## Make reuse decisions inspectable
+## Make the safe path the default path
 
-Directory caching uses the repository plan and content fingerprints. Native
-adapters use the build tool's cache identities and compatibility rules. A cache
-miss allows the build tool to produce the result; a matching entry can be reused.
+Pull requests, forks, and coding-agent sandboxes restore shared cache with
+read-only credentials by default. Trusted branches and release workflows
+publish updates using short-lived OIDC workload identity or scoped save tokens.
+Server signatures verify BoringCache custody, and optional customer signatures
+verify publisher identity.
 
-Reports and diagnostics should identify cache hits, misses, and transfer errors
-so customers can understand what happened in a build.
+## Keep setup simple and understandable
 
-## Separate read and write access
-
-Pull requests and other low-trust jobs can stay restore-only. Trusted jobs
-publish updates. Workspaces define the cache boundary.
-
-## Keep setup and removal understandable
-
-Document configuration files, credentials, local processes, and stored data.
-Use the build tool's existing interfaces where possible, and explain how to
-inspect or remove the integration.
+Use each build tool's standard flags, environment variables, and remote-cache
+protocols. Document configuration files, credentials, local proxy processes,
+and stored workspace data plainly so teams can inspect, tune, or remove
+BoringCache cleanly.
